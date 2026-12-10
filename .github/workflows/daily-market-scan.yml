@@ -1,0 +1,63 @@
+name: Daily Market Scan
+
+on:
+  schedule:
+    # 18:30 BRT (21:30 UTC) — after B3 regular session close
+    - cron: '30 21 * * *'
+  workflow_dispatch:
+    inputs:
+      publisher_mode:
+        description: 'Publisher mode (r2 or local)'
+        required: false
+        default: 'r2'
+        type: choice
+        options:
+          - r2
+          - local
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-market-scan
+  cancel-in-progress: false
+
+jobs:
+  scan-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run unit tests and package engine
+        run: mvn -B clean package
+
+      - name: Execute daily market scan
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          BRAPI_API_TOKEN: ${{ secrets.BRAPI_API_TOKEN }}
+          PUBLISHER_MODE: ${{ inputs.publisher_mode || 'r2' }}
+          LOCAL_OUTPUT_DIR: ./output
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_REGION: auto
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: java -jar target/crypto-interpreter-*.jar
+
+      - name: Upload local snapshot artifact (if generated)
+        if: always() && hashFiles('output/latest.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-market-snapshot
+          path: output/
+          retention-days: 7

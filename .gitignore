@@ -1,0 +1,23 @@
+### IntelliJ IDEA ###
+.idea/
+*.iml
+out/
+
+### Eclipse / VS Code / macOS ###
+.classpath
+.project
+.settings/
+.vscode/
+.DS_Store
+
+### Java / Maven ###
+target/
+*.class
+*.jar
+*.war
+
+### Local generated snapshots & secrets ###
+output/
+.env
+.env.*
+!.env.example
