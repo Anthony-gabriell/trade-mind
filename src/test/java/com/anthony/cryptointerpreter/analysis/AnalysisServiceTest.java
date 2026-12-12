@@ -104,7 +104,8 @@ class AnalysisServiceTest {
         assertThat(result.rsi()).isLessThan(bd("30"));
         assertThat(result.volumeProfile()).isEqualTo("HIGH");
         assertThat(result.opportunityScore()).isGreaterThanOrEqualTo(8.0);
-        assertThat(result.actionPlan()).startsWith("ENTER:").contains("R$");
+        assertThat(result.summary()).doesNotContain("—");
+        assertThat(result.actionPlan()).startsWith("ENTER:").contains("R$").doesNotContain("—");
         assertThat(result.annotations()).hasSize(2);
         assertThat(result.priceSeries()).hasSize(2);
     }

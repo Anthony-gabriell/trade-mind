@@ -316,7 +316,7 @@ public class AnalysisService {
 
         if (score >= 8.0) {
             return String.format(
-                    "Oportunidade de alto valor detectada. RSI %.1f + Volume %s + R/R %.2f:1 — todos os critérios alinhados.",
+                    "Oportunidade de alto valor detectada. RSI %.1f + Volume %s + R/R %.2f:1. Todos os critérios alinhados.",
                     rsi.doubleValue(), translateVolume(volumeProfile), rrRatio);
         }
         if (score >= 6.0) {
@@ -334,8 +334,8 @@ public class AnalysisService {
                                    BigDecimal support, BigDecimal resistance, String currency) {
         if (score >= 8.0) {
             String sizeNote = "HIGH".equals(volatility)
-                    ? "Volatilidade ALTA — utilize 50% do tamanho padrão de posição."
-                    : "Volatilidade controlada — tamanho padrão de posição aplicável.";
+                    ? "Volatilidade ALTA: utilize 50% do tamanho padrão de posição."
+                    : "Volatilidade controlada: tamanho padrão de posição aplicável.";
             return String.format(
                     "ENTER: R/R de %.2f:1 justifica exposição. Entrada próxima ao suporte %s. Stop-loss abaixo de %s. Alvo em %s. %s",
                     rrRatio,
